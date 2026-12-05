@@ -1985,7 +1985,7 @@ body .amini-right .thought-post h2 {
 }
 
 .fireworks-overlay.is-active {
-  opacity: 0.9;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
