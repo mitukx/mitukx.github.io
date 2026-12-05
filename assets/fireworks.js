@@ -41,23 +41,38 @@
   };
 
   const randomBetween = (min, max) => min + Math.random() * (max - min);
+  const shellPalettes = [
+    { hue: 44, coreHue: 48, saturation: 100, lightness: 64, goldChance: 0.2 },
+    { hue: 3, coreHue: 18, saturation: 98, lightness: 62, goldChance: 0.12 },
+    { hue: 214, coreHue: 198, saturation: 96, lightness: 68, goldChance: 0.08 },
+    { hue: 139, coreHue: 120, saturation: 94, lightness: 59, goldChance: 0.1 },
+    { hue: 278, coreHue: 264, saturation: 92, lightness: 68, goldChance: 0.1 },
+    { hue: 350, coreHue: 330, saturation: 93, lightness: 68, goldChance: 0.12 },
+  ];
 
   const explode = (rocket) => {
+    const palette = rocket.palette;
     const count = Math.round(randomBetween(42, 58));
     for (let index = 0; index < count; index += 1) {
-      const angle = (Math.PI * 2 * index) / count + randomBetween(-0.045, 0.045);
-      const speed = randomBetween(3.6, 9.6);
-      const hue = rocket.hue + randomBetween(-13, 13);
+      const angle = (Math.PI * 2 * index) / count + randomBetween(-0.12, 0.12);
+      const speed = randomBetween(4.2, 9.2);
+      const isGoldGlitter = Math.random() < palette.goldChance;
+      const hue = (palette.hue + randomBetween(-7, 7) + 360) % 360;
+      const coreHue = (palette.coreHue + randomBetween(-5, 5) + 360) % 360;
       sparks.push({
         x: rocket.x,
         y: rocket.y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        color: `hsl(${hue} 100% 68%)`,
-        size: randomBetween(2.4, 4),
+        color: isGoldGlitter
+          ? "hsl(45 100% 72%)"
+          : `hsl(${hue} ${palette.saturation}% ${palette.lightness}%)`,
+        coreColor: `hsl(${coreHue} 45% 95%)`,
+        size: randomBetween(1.3, 2.5),
         life: randomBetween(80, 115),
         maxLife: 115,
-        twinkle: Math.random() < 0.38,
+        twinkle: Math.random() < 0.46,
+        isGoldGlitter,
       });
     }
     if (sparks.length > 500) sparks = sparks.slice(-500);
@@ -66,13 +81,15 @@
   const launchRocket = () => {
     if (!active) return;
     for (let index = 0; index < 2; index += 1) {
+      const palette = shellPalettes[Math.floor(Math.random() * shellPalettes.length)];
       rockets.push({
         x: randomBetween(width * 0.08, width * 0.92),
         y: height + 12,
         vx: randomBetween(-0.45, 0.45),
         vy: randomBetween(-7.2, -5.7),
         targetY: randomBetween(height * 0.12, height * 0.58),
-        hue: randomBetween(28, 340),
+        palette,
+        trailColor: `hsl(${palette.hue} ${palette.saturation}% 78%)`,
       });
     }
     launchTimer = window.setTimeout(launchRocket, randomBetween(1800, 2250));
@@ -87,6 +104,7 @@
     const friction = Math.pow(0.99, delta);
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "lighter";
+    context.lineCap = "round";
 
     let rocketCount = 0;
     for (let index = 0; index < rockets.length; index += 1) {
@@ -96,7 +114,7 @@
       rocket.vy += 0.035 * delta;
 
       context.globalAlpha = 0.82;
-      context.strokeStyle = `hsl(${rocket.hue} 100% 72%)`;
+      context.strokeStyle = rocket.trailColor;
       context.lineWidth = 2.5;
       context.beginPath();
       context.moveTo(rocket.x - rocket.vx * 1.6, rocket.y - rocket.vy * 1.6);
@@ -105,6 +123,11 @@
 
       if (rocket.y <= rocket.targetY || rocket.vy >= -0.7) {
         explode(rocket);
+        context.globalAlpha = 0.92;
+        context.fillStyle = "hsl(45 70% 96%)";
+        context.beginPath();
+        context.arc(rocket.x, rocket.y, 3.2, 0, Math.PI * 2);
+        context.fill();
         continue;
       }
       rockets[rocketCount] = rocket;
@@ -115,6 +138,8 @@
     let sparkCount = 0;
     for (let index = 0; index < sparks.length; index += 1) {
       const spark = sparks[index];
+      const previousX = spark.x;
+      const previousY = spark.y;
       spark.x += spark.vx * delta;
       spark.y += spark.vy * delta;
       spark.vx *= friction;
@@ -124,11 +149,14 @@
 
       const fade = Math.min(spark.life / 16, 1) * (spark.life / spark.maxLife);
       const twinkle = spark.twinkle ? randomBetween(0.58, 1) : 1;
+      const age = 1 - spark.life / spark.maxLife;
       context.globalAlpha = fade * twinkle;
-      context.fillStyle = spark.color;
+      context.strokeStyle = spark.isGoldGlitter || age > 0.12 ? spark.color : spark.coreColor;
+      context.lineWidth = spark.size * (spark.isGoldGlitter ? 0.72 : 1);
       context.beginPath();
-      context.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
-      context.fill();
+      context.moveTo(previousX, previousY);
+      context.lineTo(spark.x, spark.y);
+      context.stroke();
       sparks[sparkCount] = spark;
       sparkCount += 1;
     }
