@@ -22,6 +22,7 @@
   let width = 0;
   let height = 0;
   let pixelRatio = 1;
+  const isCoarsePointer = window.matchMedia?.("(pointer: coarse)").matches;
   const frameInterval = 1000 / 24;
   const willowTrailPoints = 18;
   let active = false;
@@ -34,8 +35,8 @@
   const resize = () => {
     width = window.innerWidth;
     height = window.innerHeight;
-    // Keep the backing canvas at CSS resolution to avoid oversized retina buffers.
-    pixelRatio = 1;
+    // A small retina buffer keeps thin sparks defined on phones without a full DPR-sized canvas.
+    pixelRatio = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.5 : 1);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -331,7 +332,7 @@
   const onMusicStateChange = (event) => {
     const detail = event.detail || {};
     const isPlayingFireworksTrack = detail.isPlaying && isUchiageHanabi(detail.title);
-    window.setPlaybackDarkMode?.(isPlayingFireworksTrack);
+    window.setPlaybackDarkMode?.(isPlayingFireworksTrack, "fireworks");
     if (!animationEnabled) {
       stop();
       return;
@@ -348,7 +349,7 @@
 
   const cleanup = () => {
     stop();
-    window.setPlaybackDarkMode?.(false);
+    window.setPlaybackDarkMode?.(false, "fireworks");
     pageObserver.disconnect();
     window.removeEventListener("site:music-statechange", onMusicStateChange);
     window.removeEventListener("resize", resize);

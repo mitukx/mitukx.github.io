@@ -1988,9 +1988,84 @@ body .amini-right .thought-post h2 {
   opacity: 1;
 }
 
+/* Cinematic web-swing scene used only while the Sunflower preview plays. */
+.sunflower-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(3, 7, 23, 0.36);
+  transition: opacity 320ms ease;
+  isolation: isolate;
+}
+
+.sunflower-overlay::before,
+.sunflower-overlay::after {
+  position: absolute;
+  inset: -3%;
+  content: "";
+  pointer-events: none;
+}
+
+.sunflower-overlay::before {
+  background-image: radial-gradient(rgba(226, 240, 255, 0.34) 0.7px, transparent 0.9px);
+  background-size: 9px 9px;
+  opacity: 0.1;
+  mask-image: radial-gradient(ellipse at 50% 48%, #000 8%, transparent 78%);
+}
+
+.sunflower-overlay::after {
+  background-image:
+    linear-gradient(112deg, transparent 26%, rgba(68, 150, 255, 0.065) 47%, transparent 65%),
+    linear-gradient(70deg, transparent 42%, rgba(249, 62, 116, 0.045) 54%, transparent 68%);
+  opacity: 0.75;
+  animation: sunflower-comic-drift 9s linear infinite;
+}
+
+.sunflower-overlay.is-active {
+  opacity: 1;
+}
+
+.sunflower-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Twinkling stars and light snowfall shown only while Dragon Night plays. */
+.dragon-night-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.dragon-night-overlay.is-active {
+  opacity: 1;
+}
+
+@keyframes sunflower-comic-drift {
+  to {
+    transform: translate3d(3%, -1%, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fireworks-overlay {
+  .fireworks-overlay,
+  .sunflower-overlay,
+  .dragon-night-overlay {
     display: none;
+  }
+
+  .sunflower-overlay::after {
+    animation: none;
   }
 }
 
