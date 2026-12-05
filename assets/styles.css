@@ -1970,3 +1970,32 @@ body .amini-right .thought-post h2 {
     transition: none;
   }
 }
+
+
+/* Full-page fireworks shown while the Uchiage Hanabi preview is playing. */
+.fireworks-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  width: 100vw;
+  height: 100vh;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.fireworks-overlay.is-active {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fireworks-overlay {
+    display: none;
+  }
+}
+
+:root[data-playback-dark="true"] {
+  --page-bg: #000000;
+  --surface: #090909;
+  --surface-muted: #050505;
+}

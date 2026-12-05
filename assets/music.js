@@ -260,6 +260,18 @@ async function initMusic() {
     if (status) status.textContent = message;
   };
 
+  const emitPlaybackState = (state = playbackState) => {
+    const item = Number.isInteger(currentTrackIndex) ? items[currentTrackIndex] : null;
+    window.dispatchEvent(new CustomEvent("site:music-statechange", {
+      detail: {
+        title: item?.title || "",
+        artist: item?.artist || item?.performer || "",
+        state,
+        isPlaying: state === "playing",
+      },
+    }));
+  };
+
   const updateCards = () => {
     container.querySelectorAll("[data-music-card]").forEach((card) => {
       const index = Number(card.dataset.trackIndex);
@@ -310,6 +322,7 @@ async function initMusic() {
           : `Open ${trackTitle} by ${trackArtist} on Apple Music`);
       }
     });
+    emitPlaybackState();
   };
 
   const startPreview = (index) => {
@@ -736,6 +749,7 @@ async function initMusic() {
     if (cleanedUp) return;
     cleanedUp = true;
     selectionToken += 1;
+    emitPlaybackState("stopped");
     previewAudio.pause();
     previewAudio.removeAttribute("src");
     previewAudio.load();
