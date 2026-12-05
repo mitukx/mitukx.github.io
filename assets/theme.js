@@ -12,6 +12,7 @@
   };
 
   let preferredTheme = readPreference() || "light";
+  const playbackDarkOwners = new Set();
   let playbackDarkMode = false;
 
   const syncTheme = () => {
@@ -31,6 +32,7 @@
     preferredTheme = theme;
 
     if (persist) {
+      playbackDarkOwners.clear();
       playbackDarkMode = false;
       try {
         window.localStorage.setItem(STORAGE_KEY, theme);
@@ -42,8 +44,11 @@
     syncTheme();
   };
 
-  window.setPlaybackDarkMode = (enabled) => {
-    playbackDarkMode = Boolean(enabled);
+  window.setPlaybackDarkMode = (enabled, owner = "default") => {
+    const key = String(owner || "default");
+    if (enabled) playbackDarkOwners.add(key);
+    else playbackDarkOwners.delete(key);
+    playbackDarkMode = playbackDarkOwners.size > 0;
     syncTheme();
   };
 
